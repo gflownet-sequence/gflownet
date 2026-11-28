@@ -38,10 +38,10 @@ class CherimoyaScorer(Proxy):
         self.model = Cherimoya.load(path, device="cuda", compile=False).eval()
         # also load the y profile that we want to get
         self.pred_y_profile = torch.from_numpy(
-            np.load("./gflownet/proxy/sequences/cherimoya/seqs/pred_y_profile.npy")
+            np.load("/home/mcb/users/ehuang14/classes/gflownets/gflownet/gflownet/proxy/sequences/cherimoya/seqs/pred_y_profile.npy")
         ).to("cuda")
         self.original_seq = torch.from_numpy(
-            np.load("./gflownet/proxy/sequences/cherimoya/seqs/X_0.npy")
+            np.load("/home/mcb/users/ehuang14/classes/gflownets/gflownet/gflownet/proxy/sequences/cherimoya/seqs/X_0.npy")
         ).to("cuda")
         # We should get this from the gflownet/proxy/sequences/cherimoya/seqs/find_best_section.py
         # this will depend on how large we want to edit -- configurable in range_of_nucleotides 
