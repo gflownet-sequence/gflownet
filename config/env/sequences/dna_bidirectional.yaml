@@ -1,0 +1,11 @@
+defaults:
+  - base
+
+_target_: gflownet.envs.sequences.dna_bidirectional.DNABidirectional
+
+id: dna_bidirectional
+# Min and max length
+min_length: 5
+max_length: 5
+# Proxy format
+proxy_fmt: "onehot-np"
