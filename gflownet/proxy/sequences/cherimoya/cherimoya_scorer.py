@@ -19,6 +19,7 @@ class CherimoyaScorer(Proxy):
     def __init__(
         self,
         batch_size: int = 50,
+        start_idx: int = 1440,
         **kwargs,
     ):
         """
@@ -44,7 +45,8 @@ class CherimoyaScorer(Proxy):
         ).to("cuda")
         # We should get this from the gflownet/proxy/sequences/cherimoya/seqs/find_best_section.py
         # this will depend on how large we want to edit -- configurable in range_of_nucleotides 
-        self.start_idx = 1440
+        self.start_idx = start_idx
+        self.batch_size = batch_size
 
     def onehot2idx(self, onehot_seq: TensorType["batch", 4, "seq_len"]) -> TensorType["batch", "seq_len"]:
         """
@@ -93,8 +95,8 @@ class CherimoyaScorer(Proxy):
         states = states[:, :, 1:].permute(0, 2, 1)
         # need to batch this 
         rewards = torch.tensor([], device=self.device, dtype=self.float)
-        for i in range(0, states.shape[0], 50):
-            batch_states = states[i:i+50]
+        for i in range(0, states.shape[0], self.batch_size):
+            batch_states = states[i:i+self.batch_size]
             with torch.no_grad():
                 batch_rewards = self.score_sequence(batch_states)
             rewards = torch.cat((rewards, batch_rewards), dim=0)
