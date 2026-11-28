@@ -73,13 +73,13 @@ class CherimoyaScorer(Proxy):
         # the higher the MSE, the worse the score, so let's take the 1/MSE
         # so that way it's still positive (with an epsilon added)
         # take the log of it as well
-        rewards = torch.log(1.0 / (torch.mean((profile - self.pred_y_profile) ** 2, dim=(1, 2)) + 1e-8))
+        rewards = 1.0 / (torch.mean((profile - self.pred_y_profile) ** 2, dim=(1, 2)) + 1e-8)
 
         # but give a large negative reward as well for the original sequence so that it doesn't sample that
         original_sec = self.original_seq[:, :, self.start_idx : self.start_idx + state_seqs.shape[-1]].to(self.device)
         # have to check if the original sequence is equal to the state
         # so we have to go through all the batches and see if both dimensions are equal
-        rewards[(original_sec == state_seqs).all(dim=(1, 2))] = 0.0
+        rewards[(original_sec == state_seqs).all(dim=(1, 2))] = 1e-8
         return rewards.to(self.device)
 
     def __call__(self, states: TensorType["batch", 1]) -> TensorType["batch"]:
