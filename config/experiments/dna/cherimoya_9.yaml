@@ -2,7 +2,7 @@
 # A Toy environment trained with the Uniform proxy and the TB loss
 
 defaults:
-  - override /env: sequences/dna
+  - override /env: sequences/dna_9
   - override /gflownet: trajectorybalance
   - override /loss: trajectorybalance
   - override /proxy: cherimoya/cherimoya_9.yaml
@@ -39,11 +39,12 @@ logger:
   do:
     online: False
   lightweight: True
-  project_name: "dna_cherimoya"
-  run_name: "Cherimoya TB"
+  project_name: "dna_cherimoya_9"
+  run_name: "Cherimoya TB 9 length"
   tags: 
     - gflownet
     - cherimoya
+    - length_9
 
 # Evaluator
 evaluator:

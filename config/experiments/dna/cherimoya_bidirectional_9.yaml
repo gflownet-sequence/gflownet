@@ -2,7 +2,7 @@
 # A Toy environment trained with the Uniform proxy and the TB loss
 
 defaults:
-  - override /env: sequences/dna_bidirectional
+  - override /env: sequences/dna_bidirectional_9
   - override /gflownet: trajectorybalance
   - override /loss: trajectorybalance
   - override /proxy: cherimoya/cherimoya_9
