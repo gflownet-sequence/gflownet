@@ -12,7 +12,6 @@ def motif_analysis(seqs, output_dir):
     logomaker.Logo(ic_df, color_scheme="classic")
     plt.savefig(f'{output_dir}/motif_logo.png')
 
-
 def mse_analysis(eval_df, best_seqs_df, output_dir):
     # let's plot the MSE distribution
     import matplotlib.pyplot as plt
@@ -25,6 +24,32 @@ def mse_analysis(eval_df, best_seqs_df, output_dir):
     plt.legend()
     plt.savefig(f'{output_dir}/mse_distribution.png')
 
+def comparative_mse_analysis(eval_df1, eval_df2, output_dir, label1, label2):
+    import matplotlib.pyplot as plt
+    plt.figure(figsize=(10, 4))
+    plt.hist(eval_df1['mse'], bins=50, alpha=0.7, label=label1)
+    plt.hist(eval_df2['mse'], bins=50, alpha=0.7, label=label2)
+    plt.xlabel('MSE')
+    plt.ylabel('Count')
+    plt.title('Comparative MSE Distribution of Sequences')
+    plt.legend()
+    plt.savefig(f'{output_dir}/comparative_mse_distribution.png')
+
+def mse_boxplot(eval_df, best_seqs_df, output_dir):
+    import matplotlib.pyplot as plt
+    plt.figure(figsize=(8, 6))
+    plt.boxplot([eval_df['mse'], best_seqs_df['mse']], labels=['All Sequences', 'Best Sequences'])
+    plt.ylabel('MSE')
+    plt.title('MSE Boxplot')
+    plt.savefig(f'{output_dir}/mse_boxplot.png')
+
+def comparative_mse_boxplot(eval_df1, eval_df2, output_dir, label1, label2):
+    import matplotlib.pyplot as plt
+    plt.figure(figsize=(8, 6))
+    plt.boxplot([eval_df1['mse'], eval_df2['mse']], labels=[label1, label2])
+    plt.ylabel('MSE')
+    plt.title('Comparative MSE Boxplot')
+    plt.savefig(f'{output_dir}/comparative_mse_boxplot.png')
 
 # there are a few different analyses that we care about and can do
 # let's just put them all in here.
@@ -40,6 +65,9 @@ if __name__ == '__main__':
     # important io parameters
     parser.add_argument('--eval_csv', type=str, default=None, help='Path to the evaluation CSV file')
     parser.add_argument('--output_dir', type=str, default='analysis_output', help='Directory to save analysis results')
+    
+    # add a different eval csv to compare against
+    parser.add_argument('--compare_eval_csv', type=str, default=None, help='Path to another evaluation CSV file to compare against')
     
     # choosing best sequences
     # note that the following two should be mutually exclusive!
@@ -73,3 +101,13 @@ if __name__ == '__main__':
 
     if args.mse:
         mse_analysis(eval_df, best_seqs_df, output_dir)
+        mse_boxplot(eval_df, best_seqs_df, output_dir)
+
+    if args.compare_eval_csv is not None:
+        compare_eval_df = pd.read_csv(args.compare_eval_csv)
+        compare_eval_df['readable'] = compare_eval_df['readable'].str.replace(" ", "")
+        compare_eval_df['mse'] = 1.0 / (compare_eval_df['energies'] + 1e-8)
+
+        # now we plot their boxplots together
+        comparative_mse_boxplot(eval_df, compare_eval_df, output_dir, 'Append right', 'Bidirectional')
+        comparative_mse_analysis(eval_df, compare_eval_df, output_dir, 'Append right', 'Bidirectional')

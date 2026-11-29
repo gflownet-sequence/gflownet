@@ -1,0 +1,11 @@
+defaults:
+  - base
+
+_target_: gflownet.envs.sequences.dna.DNA
+
+id: dna_17
+# Min and max length
+min_length: 17
+max_length: 17
+# Proxy format
+proxy_fmt: "onehot-np"
