@@ -1,0 +1,59 @@
+# @package _global_
+# A Toy environment trained with the Uniform proxy and the TB loss
+
+defaults:
+  - override /env: sequences/dna_9
+  - override /gflownet: trajectorybalance
+  - override /loss: trajectorybalance
+  - override /proxy: dna_positionless
+  - override /logger: wandb
+
+# Buffer
+buffer:
+  test:
+    type: random
+    n: 1000
+
+# GFlowNet hyperparameters
+gflownet:
+  random_action_prob: 0.1
+  optimizer:
+    batch_size:
+      forward: 10
+    lr: 0.001
+    z_dim: 8
+    lr_z_mult: 100
+    n_train_steps: 1000
+
+# Policy
+policy:
+  forward:
+    type: mlp
+    n_hid: 64
+    n_layers: 2
+  backward:
+    shared_weights: True
+
+# WandB
+logger:
+  do:
+    online: False
+  lightweight: True
+  project_name: "dna_positionless_9"
+  run_name: "DNA-positionless 9 TB"
+  tags: 
+    - gflownet
+    - positionless
+    - len_9
+
+# Evaluator
+evaluator:
+  first_it: True
+  period: 10
+  n: 100
+  checkpoints_period: 500
+
+# Hydra
+hydra:
+  run:
+    dir: ${user.logdir.root}/dna_positionless_9/${now:%Y-%m-%d_%H-%M-%S_%f}
