@@ -31,6 +31,7 @@ class DNAPositionlessScorer(Proxy):
         self,
         substring="ACGT",
         beta=2.0,
+        use_exp=True,
         **kwargs,
     ):
         """
@@ -42,6 +43,7 @@ class DNAPositionlessScorer(Proxy):
         super().__init__(**kwargs)
         self.substring = substring
         self.beta = beta
+        self.use_exp = use_exp
 
     def longest_common_substring(self, s1: str, s2: str) -> int:
         """
@@ -89,6 +91,11 @@ class DNAPositionlessScorer(Proxy):
         rewards = torch.zeros(states.shape[0], dtype=self.float)
         for i, state_string in enumerate(states_as_char):
             # now let's find the longest common substring between the two
-            rewards[i] = torch.exp(self.beta * self.longest_common_substring(self.substring, state_string)) + 1e-8
+            if self.use_exp:
+                rewards[i] = torch.exp(self.beta * self.longest_common_substring(self.substring, state_string)) + 1e-8
+            else:
+                # give a sparse reward based on whether the state string has the substring
+                is_substring_in_string = self.substring in state_string
+                rewards[i] = self.beta * int(is_substring_in_string) + 1e-8
 
         return rewards.to(self.device)

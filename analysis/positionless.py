@@ -20,7 +20,7 @@ def longest_common_substring(s1: str, s2: str) -> int:
         for j in range(1, len(s2) + 1):
             if s1[i - 1] == s2[j - 1]:
                 L[i][j] = L[i - 1][j - 1] + 1
-                if L[i][j] > longest:
+                if L[i][j] >= longest:
                     longest = L[i][j]
                     longest_index = j
                     traceback[i][j] = (i - 1, j - 1)
@@ -56,8 +56,8 @@ def end_index_barplot(eval_df, output_dir):
     plt.xlabel('End Index of Longest Common Substring')
     plt.ylabel('Count')
     plt.title('Distribution of Longest Common Substring End Indices')
-    plt.savefig(f'{output_dir}/longest_common_substring_end_index_distribution.png')
     plt.tight_layout()
+    plt.savefig(f'{output_dir}/longest_common_substring_end_index_distribution.png')
     plt.close()
 
 if __name__ == '__main__':
