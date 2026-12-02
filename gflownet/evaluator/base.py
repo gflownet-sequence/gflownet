@@ -372,6 +372,7 @@ class BaseEvaluator(AbstractEvaluator):
             batch, _ = self.gfn.sample_batch(n_forward=self.config.n, train=False)
             assert batch.is_valid()
             x_sampled = batch.get_terminating_states()
+            x_sampled = torch2np(x_sampled)
 
             if "density_true" in dict_tt:
                 density_true = torch2np(dict_tt["density_true"])
@@ -453,7 +454,7 @@ class BaseEvaluator(AbstractEvaluator):
         # KL divergence
         density_metrics["kl"] = (
             density_true * (log_density_true - log_density_pred)
-        ).mean()
+        ).sum()
         # Jensen-Shannon divergence
         log_mean_dens = np.logaddexp(log_density_true, log_density_pred) + np.log(0.5)
         density_metrics["jsd"] = 0.5 * np.sum(

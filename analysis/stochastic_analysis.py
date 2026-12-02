@@ -154,9 +154,6 @@ def sequence_distribution(transitions, n_letters):
     return probabilities
 
 
-def two_letter_distribution(transitions):
-    return sequence_distribution(transitions, 2)
-
 
 def pattern_distribution(transitions, pattern):
     """First appearance probabilities for a contiguous pattern at each length.
@@ -184,13 +181,14 @@ def pattern_distribution(transitions, pattern):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--run_dir", required=True)
+    parser.add_argument("--step", type=int, default=None)
     parser.add_argument("--output", default="Bidrectional")
-    parser.add_argument("--pattern", default="BC")
+    parser.add_argument("--pattern", default="B C")
     parser.add_argument("--n_letters", default=None, type=int)
     parser.add_argument("--max_length_to_analyze", default=3, type=int)
     args = parser.parse_args()
 
-    gflownet, _ = load_model(args.run_dir)
+    gflownet, _ = load_model(args.run_dir, step=args.step)
 
     #print("\nSource:")
     #inspect_actions(gflownet)
@@ -213,9 +211,14 @@ if __name__ == "__main__":
         json.dump(all_transitions, f, indent=2)
     print(f"Saved to {output_file}")
 
-    plot_distribution(all_transitions, "B", output_dir / "distribution_B.png")
+    tokens = args.pattern.split()
+    pre = ""
+    for token in tokens:
+        pre = f"{pre} {token}".strip()
+        plot_distribution(all_transitions, pre, output_dir / f"distribution_{pre}.png")
+
     plot_distribution(all_transitions, "", output_dir / "distribution_SOURCE.png")
-    plot_distribution(all_transitions, "C", output_dir / "distribution_C.png")
+    #plot_distribution(all_transitions, "C", output_dir / "distribution_C.png")
 
     n_letters = len(args.pattern.split()) if args.n_letters is None else args.n_letters
     distribution = sequence_distribution(all_transitions, n_letters)

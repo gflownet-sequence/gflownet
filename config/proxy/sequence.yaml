@@ -1,0 +1,56 @@
+defaults:
+    - base
+
+_target_: gflownet.proxy.sequence.SequenceScrabble_score
+
+reward_function: identity
+default_value: 0.01
+
+values:
+  AABC: 5.0
+  ABBC: 5.0
+  ABCA: 5.0
+  ABCB: 5.0
+  ABCC: 5.0
+  ABCD: 5.0
+  ACBC: 5.0
+  ADBC: 5.0
+  BABC: 5.0
+  BBBC: 5.0
+  BBCA: 5.0
+  BBCB: 5.0
+  BBCC: 5.0
+  BBCD: 5.0
+  BCAA: 5.0
+  BCAB: 5.0
+  BCAC: 5.0
+  BCAD: 5.0
+  BCBA: 5.0
+  BCBB: 5.0
+  BCBC: 5.0
+  BCBD: 5.0
+  BCCA: 5.0
+  BCCB: 5.0
+  BCCC: 5.0
+  BCCD: 5.0
+  BCDA: 5.0
+  BCDB: 5.0
+  BCDC: 5.0
+  BCDD: 5.0
+  BDBC: 5.0
+  CABC: 5.0
+  CBBC: 5.0
+  CBCA: 5.0
+  CBCB: 5.0
+  CBCC: 5.0
+  CBCD: 5.0
+  CCBC: 5.0
+  CDBC: 5.0
+  DABC: 5.0
+  DBBC: 5.0
+  DBCA: 5.0
+  DBCB: 5.0
+  DBCC: 5.0
+  DBCD: 5.0
+  DCBC: 5.0
+  DDBC: 5.0
