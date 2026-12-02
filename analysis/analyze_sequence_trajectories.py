@@ -3,12 +3,24 @@ import argparse
 import json
 from pathlib import Path
 from collections import Counter
+import torch
 
 debug = True
 
-def load_model(run_dir):
+def load_model(run_dir, step=None):
     """Load the saved model without starting a WandB run."""
-    gflownet, config = load_gflownet_from_rundir(run_dir, no_wandb=True)
+    gflownet, config = load_gflownet_from_rundir(
+        run_dir, no_wandb=True, load_last_checkpoint=step is None
+    )
+    if step is not None:
+        checkpoint_path = (
+            Path(run_dir) / config.logger.logdir.ckpts / f"iter_{step:06d}.ckpt"
+        )
+        checkpoint = torch.load(
+            checkpoint_path, map_location=gflownet.device, weights_only=False
+        )
+        gflownet.load_checkpoint(checkpoint)
+        print(f"Loaded checkpoint: {checkpoint_path} (step {checkpoint['step']})")
     gflownet.forward_policy.model.eval()
     gflownet.backward_policy.model.eval()
     return gflownet, config
@@ -31,12 +43,12 @@ def analyze_pattern(trajectories, pattern):
     counts = Counter()
 
     for trajectory in trajectories:
-        first_length = next((len(sequence) for sequence in trajectory if pattern in sequence), None)
+        first_length = next((len(sequence.split()) for sequence in trajectory if pattern in sequence), None)
         counts[first_length] += 1
 
     n_samples = len(trajectories)
     n_found = n_samples - counts[None]
-    max_length = max(len(trajectory[-1]) for trajectory in trajectories)
+    max_length = max(len(trajectory[-1].split()) for trajectory in trajectories)
 
     results = [
             {
@@ -45,7 +57,7 @@ def analyze_pattern(trajectories, pattern):
                 "ratio_all": counts[length] / n_samples,
                 "ratio_found": counts[length] / n_found if n_found > 0 else None,
                 }
-            for length in range(len(pattern), max_length + 1)
+            for length in range(len(pattern.split()), max_length + 1)
             ]
 
     return results, counts[None]
@@ -56,7 +68,7 @@ if __name__ == "__main__":
     parser.add_argument("--run_dir", required=True)
     parser.add_argument("--n_samples", type=int, default=10)
     parser.add_argument("--output", default="Bidrectional")
-    parser.add_argument("--pattern", default="BC")
+    parser.add_argument("--pattern", default="B C")
     args = parser.parse_args()
 
     gflownet, _ = load_model(args.run_dir)
