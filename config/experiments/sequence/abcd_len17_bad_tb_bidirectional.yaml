@@ -37,7 +37,7 @@ gflownet:
     lr: 0.001
     z_dim: 1
     lr_z_mult: 10
-    n_train_steps: 10000
+    n_train_steps: 1000
 
 policy:
   forward:
