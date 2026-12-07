@@ -1,0 +1,95 @@
+# @package _global_
+
+defaults:
+   - override /env: sentence
+   - override /gflownet: trajectorybalance
+   - override /loss: trajectorybalance
+   - override /proxy: translation
+   - override /logger: wandb
+
+# Environment
+env:
+  # "it is not cold because it is not snowing today" has 10 words
+  max_sequence_length: 10
+  left_only: False
+  right_only: True
+  skip_mask_check: True
+
+# Buffer
+buffer:
+  train:
+    type: pkl
+    path: data/train_sentence_translation.pkl
+  test:
+    type: null
+  replay_reward:
+    replay_capacity: 100
+    replay_criterion: reward
+    check_diversity: True
+  reject_duplicate_trajectories: false
+  diversity_check_value_similarity: 0.1
+
+# Proxy
+proxy:
+  source: "Il ne fait pas froid, parce qu'il ne neige pas."
+  vocabulary: /home/mila/b/bitond/envs/gflownet/gflownet-env/lib/python3.10/site-packages/gflownet/utils/scrabble/vocabulary_en
+  reward_function: power
+  reward_function_kwargs:
+    beta: 10.0
+  reward_min: 1e-100
+  do_clip_rewards: True
+
+# GFlowNet hyperparameters
+gflownet:
+  random_action_prob: 0.01
+  replay_sampling: weighted
+  optimizer:
+    clip_grad_norm: 1.0
+    batch_size:
+      forward: 50
+      backward_dataset: 64
+      backward_replay_reward: 10
+      backward_replay_loss: 10
+    lr: 0.001
+    z_dim: 16
+    lr_z_mult: 100
+    n_train_steps: 5000
+
+# Policy
+policy:
+  forward:
+    type: mlp
+    n_hid: 512
+    n_layers: 5
+    checkpoint: forward
+  backward:
+    type: uniform
+
+# WandB
+logger:
+  do:
+    online: False
+  lightweight: True
+  project_name: "sentence-composite"
+  run_name: "Sentence TREE"
+  tags:
+    - gflownet
+    - composite_sequence
+    - sentence
+    - translation
+    - right_only
+    - max_length_10
+    - uniform_backward
+    - training_buffer
+
+# Evaluator
+evaluator:
+  first_it: True
+  period: 100
+  n: 200
+  checkpoints_period: 500
+
+# Hydra
+hydra:
+  run:
+    dir: ${user.logdir.root}/composite/sequence/translation/${now:%Y-%m-%d_%H-%M-%S_%f}

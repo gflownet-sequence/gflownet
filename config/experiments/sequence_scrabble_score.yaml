@@ -12,17 +12,24 @@ env:
   max_sequence_length: 7
   left_only: False 
   right_only: False
+  skip_mask_check: True
 
 
 # Buffer
-buffer:
-  train: null
-  test: 
-    type: random
-    n: 1000
-  replay_criterion: reward
-  reject_duplicate_trajectories: false
-  diversity_check_value_similarity: 0.1
+buffers:
+  replay_reward:
+    replay_capacity: 500
+    replay_criterion: reward
+    check_diversity: True
+  replay_loss:
+    replay_capacity: 200
+    replay_criterion: loss
+    check_diversity: True
+  test:
+    test:
+      type: random
+      n: 1000
+      seed: 0
 
 # Proxy
 proxy:
@@ -32,16 +39,17 @@ proxy:
 
 # GFlowNet hyperparameters
 gflownet:
-  random_action_prob: 0.1
+  random_action_prob: 0.2
+  replay_sampling: weighted
   optimizer:
     batch_size:
-      forward: 100
-      backward_replay_reward: 0
-      backward_replay_loss: 0
+      forward: 500
+      backward_replay_reward: 100
+      backward_replay_loss: 100
     lr: 0.0001
     z_dim: 16
     lr_z_mult: 100
-    n_train_steps: 5000
+    n_train_steps: 10000
 
 # Policy
 policy:
@@ -51,11 +59,7 @@ policy:
     n_layers: 5
     checkpoint: forward
   backward:
-    type: mlp
-    n_hid: 512
-    n_layers: 5
-    shared_weights: False
-    checkpoint: backward
+    type: uniform
 
 # WandB
 logger:
@@ -63,7 +67,7 @@ logger:
     online: False
   lightweight: True
   project_name: "scrabble-composite-sequence"
-  run_name: "Scrabble Composite Sequence  Default"
+  run_name: "Scrabble Composite Sequence DAG"
   tags: 
     - gflownet
     - composite_sequence
@@ -71,6 +75,7 @@ logger:
     - scrabble_score
     - left_right
     - max_length_7
+    - uniform_backward
 
 # Evaluator
 evaluator:

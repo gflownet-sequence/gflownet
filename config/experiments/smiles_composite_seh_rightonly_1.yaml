@@ -1,0 +1,103 @@
+# @package _global_
+
+defaults:
+   - override /env: smiles
+   - override /gflownet: trajectorybalance
+   - override /loss: trajectorybalance
+   - override /proxy: seh
+   - override /logger: wandb
+
+# Environment
+env:
+  max_length: 30
+  pad_token: "<unk>"
+  left_only: False 
+  right_only: True
+  skip_mask_check: True
+
+proxy:
+  reward_function: aff_exp
+  # Parameters of the reward function
+  reward_function_kwargs:
+    beta: 2
+    alpha: 1
+    m: -1
+
+# Buffer
+buffer:
+  replay_loss:
+    replay_capacity: 100
+    check_diversity: True
+  test:
+    path : ${user.data.root}/test_composite_smiles_seh_scores.pkl
+    type : "pkl"
+  train:
+    path : ${user.data.root}/train_composite_smiles_seh_scores.pkl
+    type : "pkl"
+
+# GFlowNet hyperparameters
+gflownet:
+  random_action_prob: 0.001
+  optimizer:
+    batch_size:
+      forward: 50
+      backward_dataset: 50
+      backward_replay_reward: 10
+      backward_replay_loss: 0
+    lr: 0.001
+    z_dim: 16
+    lr_z_mult: 100
+    n_train_steps: 5000
+  replay_sampling: weighted
+  train_sampling: permutation
+
+# Policy
+policy:
+  forward:
+    type: mlp
+    n_hid: 256
+    n_layers: 3
+    checkpoint: forward
+  backward:
+    type: uniform
+
+# WandB
+logger:
+  do:
+    online: False
+  lightweight: True
+  project_name: "smiles"
+  run_name: "Smiles composite seh affine exponential TREE OVERFIT"
+  tags: 
+    - gflownet
+    - smiles
+    - seh
+    - aff_exp
+    - beta=2
+    - alpha=1
+    - m=-1
+    - lr=0.0001
+    - train_buffer
+    - test_buffer
+    - replay_sampling=weighted
+    - train_sampling=permutation
+    - n_layers=3
+    - n_hid=256
+    - TREE
+    - uniform_backward
+    - overfit_to_training_buffer
+
+# Evaluator
+evaluator:
+  first_it: True
+  period: 500
+  n: 200
+  checkpoints_period: 500
+  logprobs_batch_size: 500
+  n_trajs_logprobs: 1
+
+
+# Hydra
+hydra:
+  run:
+    dir: ${user.logdir.root}/composite/sequence/smiles/seh/${now:%Y-%m-%d_%H-%M-%S_%f}

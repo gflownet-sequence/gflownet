@@ -1,0 +1,91 @@
+# @package _global_
+
+defaults:
+   - override /env: sequence_scrabble
+   - override /gflownet: trajectorybalance
+   - override /loss: trajectorybalance
+   - override /proxy: scrabble
+   - override /logger: wandb
+
+# Environment
+env:
+  max_sequence_length: 7
+  left_only: False 
+  right_only: True
+  skip_mask_check: True
+
+
+# Buffer
+buffers:
+  replay_reward:
+    replay_capacity: 500
+    replay_criterion: reward
+    check_diversity: True
+  replay_loss:
+    replay_capacity: 200
+    replay_criterion: loss
+    check_diversity: True
+  test:
+    test:
+      type: random
+      n: 1000
+      seed: 0
+
+# Proxy
+proxy:
+  vocabulary_check: True
+  reward_min: 1e-8
+  do_clip_rewards: True
+
+# GFlowNet hyperparameters
+gflownet:
+  random_action_prob: 0.2
+  replay_sampling: weighted
+  optimizer:
+    batch_size:
+      forward: 500
+      backward_replay_reward: 100
+      backward_replay_loss: 100
+    lr: 0.0001
+    z_dim: 16
+    lr_z_mult: 100
+    n_train_steps: 10000
+
+# Policy
+policy:
+  forward:
+    type: mlp
+    n_hid: 512
+    n_layers: 5
+    checkpoint: forward
+  backward:
+    type: uniform
+
+# WandB
+logger:
+  do:
+    online: False
+  lightweight: True
+  project_name: "scrabble-composite-sequence"
+  run_name: "Scrabble Composite Sequence TREE"
+  tags: 
+    - gflownet
+    - composite_sequence
+    - scrabble
+    - scrabble_score
+    - right_only
+    - max_length_7
+    - uniform_backward
+
+# Evaluator
+evaluator:
+  first_it: True
+  period: 500
+  n: 1000
+  checkpoints_period: 500
+
+
+# Hydra
+hydra:
+  run:
+    dir: ${user.logdir.root}/composite/sequence/scrabble/${now:%Y-%m-%d_%H-%M-%S_%f}

@@ -3,7 +3,7 @@ defaults:
 
 _target_: gflownet.envs.sequences.smiles.SmilesBase
 
-id: smilesbase
+id: smiles
 # Min and max length
 min_length: 1
 max_length: 30

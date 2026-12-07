@@ -8,6 +8,9 @@ defaults:
    - override /logger: wandb
 
 # Environment
+env:
+  right_only: False
+  max_sequence_length: 10
 
 # Buffer
 buffer:
@@ -52,6 +55,8 @@ logger:
     - sentence
     - composite-sequence
     - uniform
+    - left-right
+    - max-words-10
 
 # Evaluator
 evaluator:
