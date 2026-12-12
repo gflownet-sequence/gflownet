@@ -661,6 +661,33 @@ class AbstractEvaluator(metaclass=ABCMeta):
 
         figs = self.plot(**results["data"])
 
+        # Analyze pattern only
+        patterns = getattr(self.gfn.proxy, "patterns", None)
+        if patterns is not None and self.config.get("analyze_patterns", True):
+            from analysis.stochastic_analysis import (
+                transitions,
+                pattern_distribution,
+            )
+
+            all_transitions = transitions(
+                self.gfn,
+                max_length=self.gfn.env.max_length,
+            )
+            for pattern in patterns:
+                results = pattern_distribution(all_transitions, pattern)
+
+                for row in results:
+                    length = row["length"]
+                    metrics_to_log[f"pattern/{pattern}/p_len_{length}"] = (
+                        row["cumulative_probability"]
+                    )
+
+            #results = pattern_distribution(all_transitions, pattern)
+
+            #for row in results:
+            #    length = row["length"]
+            #    metrics_to_log[f"pattern/p_len_{length}"] = row["cumulative_probability"]
+
         self.logger.log_metrics(metrics_to_log, it, self.gfn.use_context)
         self.logger.log_plots(figs, it, use_context=self.gfn.use_context)
 

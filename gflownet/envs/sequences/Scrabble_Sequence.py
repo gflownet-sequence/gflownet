@@ -1,9 +1,9 @@
 from gflownet.envs.sequences.bidirectional import BidirectionalSequence
 from string import ascii_uppercase
 class ScrabbleSequence(BidirectionalSequence):
-    def __init__(self, right_only=False, left_only=False, sequence_length=4, min_length=4, **kwargs):
+    def __init__(self, right_only=False, left_only=False, sequence_length=4, min_length=4, tokens=None, **kwargs):
         super().__init__(
-                tokens=ascii_uppercase[:sequence_length],
+                tokens=ascii_uppercase[:sequence_length] if tokens is None else tokens,
                 right_only=right_only,
                 left_only=left_only,
                 min_length=min_length,

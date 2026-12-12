@@ -21,8 +21,8 @@ env:
   min_length: 8
 
 proxy:
-  pattern: "G A E"
-  pattern_value: 10.0
+  patterns: ["G A E"]
+  pattern_values: [10.0]
   default_value: 0.01
 
 gflownet:
