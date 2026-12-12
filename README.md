@@ -24,8 +24,18 @@ Run each of these experiments from the repository root.
 
 **Pattern-based sequences**
 ```bash
-python train.py +experiments=sequence/right_append
-python train.py +experiments=sequence/bidirectional
+python train.py +experiments=sequence/abcd_len17_bad_tb_right_append
+python train.py +experiments=sequence/abcd_len17_bad_tb_bidirectional
+```
+To analyze:
+```bash
+python -m analysis.stochastic_analysis \
+  --run_dir "YOUR_RUN_DIR" \
+  --step 10000 \
+  --pattern "YOUR PATTERN" \
+  --n_letters 2 \
+  --max_length_to_analyze 7 \
+  --output YOUR_OUTPUT_NAME
 ```
 
 **TF Bind 8**
