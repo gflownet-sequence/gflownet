@@ -24,3 +24,5 @@ docs/_build/
 logs
 gflownet-env/
 samples/
+wandb/
+*.png
